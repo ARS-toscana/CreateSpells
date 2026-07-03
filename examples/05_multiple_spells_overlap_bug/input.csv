@@ -1,0 +1,9 @@
+person_id,variable,num_spell,entry_spell_category,exit_spell_category
+P,A,1,3,30
+P,A,2,40,44
+P,A,3,60,89
+P,B,1,1,2
+P,B,2,31,39
+P,B,3,45,59
+P,B,4,90,170
+P,B,5,310,370
