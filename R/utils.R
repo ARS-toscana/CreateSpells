@@ -63,7 +63,7 @@ data_preparation_2 <- function(dataset, category) {
 
 overlap.internal <- function(dataset, id, start_date, end_date, category, gap_allowed) {
 
-  dataset <- dataset[get("category") != "_overall",]
+  dataset <- dataset[get(category) != "_overall",]
 
   # Create list of unique not missing categories
   unique_cat <- as.list(unique(dataset[[category]]))
@@ -89,10 +89,10 @@ overlap.internal <- function(dataset, id, start_date, end_date, category, gap_al
     to_drop <- c(category)
     if ("num_spell" %in% colnames(dataset)) to_drop <- c("num_spell", to_drop)
 
-    outputA <- dataset[get("category") == p_1, ][, (to_drop) := NULL]
+    outputA <- dataset[get(category) == p_1, ][, (to_drop) := NULL]
     data.table::setnames(outputA, c(start_date, end_date), c(ens_1, exs_1))
 
-    outputB <- dataset[get("category") == p_2, ][, (to_drop) := NULL]
+    outputB <- dataset[get(category) == p_2, ][, (to_drop) := NULL]
     data.table::setnames(outputB, c(start_date, end_date), c(ens_2, exs_2))
 
     #	Perform a join multi-to-multi of the two datasets
@@ -103,12 +103,14 @@ overlap.internal <- function(dataset, id, start_date, end_date, category, gap_al
     if (nrow(CAT) == 0) next
 
     # Calculate overlapping spells between categories
-    CAT <- CAT[, .(id, entry_spell_category = pmax(get(ens_1), get(ens_2)),
-                   exit_spell_category = pmin(get(exs_1), get(exs_2)))]
-    CAT <- CAT[, (category) := paste(p_1, p_2, sep = "_")]
+    CAT[, entry_spell_category := pmax(get(ens_1), get(ens_2))][, c(ens_1, ens_2) := NULL]
+    CAT[, exit_spell_category := pmin(get(exs_1), get(exs_2))][, c(exs_1, exs_2) := NULL]
+    keep_vect <- c(id, "entry_spell_category", "exit_spell_category")
+    CAT <- CAT[, ..keep_vect]
+    CAT[, (category) := paste(p_1, p_2, sep = "_")]
 
     select_col <- c(id, "entry_spell_category", "exit_spell_category", category)
-    data.table::setorderv(CAT, c(get(id), "entry_spell_category", "exit_spell_category"))
+    data.table::setorderv(CAT, c(get("id"), "entry_spell_category", "exit_spell_category"))
     CAT <- CAT[, select_col, with = FALSE]
 
     CAT <- CAT[, num_spell := data.table::rowid(get(..id))]
