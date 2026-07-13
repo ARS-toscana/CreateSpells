@@ -37,7 +37,7 @@ CreateSpells <- function(dataset, id, start_date, end_date, category = NULL, rep
   #OPTIONAL SECTION REGARDING OVERLAPS
 
   if(overlap || only_overlaps){
-    export_df <- overlap.internal(dataset, id, start_date, end_date, category, gap_allowed)
+    export_df <- overlap.internal(dataset, id, "entry_spell_category", "exit_spell_category", category, gap_allowed)
     assign(dataset_overlap, export_df, envir = parent.frame())
   }
 
